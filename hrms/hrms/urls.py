@@ -32,4 +32,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/accounts/', include('accounts.urls')),
     path("health/", health_check, name="health"),
+    
+
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

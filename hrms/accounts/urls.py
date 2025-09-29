@@ -1,4 +1,8 @@
 from django.urls import path
+from . import views
+from .views import download_qr
+from accounts.views import qr_scan_view
+
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -89,6 +93,9 @@ urlpatterns = [
     path('get_award/<int:id>/', get_award, name='get_award'),
     path('update_award/<int:id>/', update_award, name='update_award'),
     path('delete_award/<int:id>/', delete_award, name='delete_award'),
-    
-    path('employees/<str:email>/', get_employee_by_email, name='get_employee_by_email'),
+
+    path('employees/email/<str:email>/', get_employee_by_email, name='get_employee_by_email'),
+    path('employees/<str:email>/qr/', views.download_qr, name='employee_qr'),
+    path("scan-qr/", qr_scan_view, name="scan-qr"), 
+    path('validate-qr/', views.validate_qr, name='validate-qr'),
 ]

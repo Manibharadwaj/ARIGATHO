@@ -6,7 +6,14 @@ import numpy as np
 import cv2
 from io import BytesIO
 from PIL import Image
+import qrcode
+from io import BytesIO
 
+
+from django.shortcuts import render
+from django.shortcuts import get_object_or_404
+from django.http import HttpResponse
+from .models import Employee
 from django.conf import settings
 from django.utils import timezone
 from django.http import JsonResponse
@@ -1252,3 +1259,36 @@ def delete_award(request, id):
         a = get_object_or_404(Award, id=id)
         a.delete()
         return JsonResponse({"message": "Award deleted"})
+
+
+def download_qr(request, email):
+    # generate QR code for the email
+    qr = qrcode.QRCode(version=1, box_size=10, border=5)
+    qr.add_data(email)
+    qr.make(fit=True)
+    
+    img = qr.make_image(fill='black', back_color='white')
+    buffer = BytesIO()
+    img.save(buffer, format='PNG')
+    buffer.seek(0)
+    
+    return HttpResponse(buffer.getvalue(), content_type='image/png')
+
+
+def qr_scan_view(request):
+    return render(request, "qr/scan.html")
+
+
+from django.http import JsonResponse
+from .models import Employee
+
+def validate_qr(request):
+    email = request.GET.get("email")
+    if not email:
+        return JsonResponse({"valid": False})
+    
+    employee = Employee.objects.filter(email__email=email).first()
+    if employee:
+        return JsonResponse({"valid": True, "fullname": employee.fullname})
+    else:
+        return JsonResponse({"valid": False})
